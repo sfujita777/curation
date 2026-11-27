@@ -1,0 +1,12 @@
+{
+  "name": "Curation",
+  "short_name": "Curation",
+  "description": "偏りを殺す毎日のニュース。最新と学びを関心トピックから、思考への接続つきで。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1120",
+  "theme_color": "#0f172a",
+  "lang": "ja"
+}

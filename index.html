@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Curation</title>
+<meta name="theme-color" content="#faf7f0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Curation">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root{
+    --bg:#faf7f0; --card:#fffdf8; --ink:#1e2a44; --sub:#8a8172; --line:#e7e0d1;
+    --accent:#b4531f; --chip:#f2ece0; --conn-bg:#fbf1e4; --conn-ink:#9a3412;
+    --display:"Hiragino Mincho ProN","Yu Mincho",YuMincho,Georgia,"Times New Roman",serif;
+    --shadow:0 1px 2px rgba(30,42,68,.05),0 6px 20px rgba(30,42,68,.06);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#12151d; --card:#191d27; --ink:#ece6d8; --sub:#9a9283; --line:#2b3040;
+      --accent:#e0a56b; --chip:#222734; --conn-bg:#241a10; --conn-ink:#f0c89a;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 26px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+    line-height:1.6;-webkit-font-smoothing:antialiased;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);}
+  .disp{font-family:var(--display)}
+  .wrap{max-width:1040px;margin:0 auto;padding:16px 16px 70px}
+  .brand{font-family:var(--display);font-size:15px;letter-spacing:.22em;text-transform:uppercase;color:var(--sub);font-weight:700;margin:2px 0 10px}
+  .tabs{display:flex;gap:4px;margin:0 0 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+  .tabs button{appearance:none;border:none;background:none;color:var(--sub);font-size:14.5px;font-weight:700;padding:9px 13px;cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-1px}
+  .tabs button.active{color:var(--ink);border-bottom-color:var(--accent)}
+  .view{display:none}
+  .view.active{display:block}
+  /* digest */
+  .dg-hello{font-family:var(--display);font-size:14.5px;color:var(--sub);margin:0 0 2px}
+  .dg-date{font-family:var(--display);font-size:29px;font-weight:700;margin:0 0 22px;line-height:1.1}
+  .seclabel{font-size:11px;letter-spacing:.2em;color:var(--sub);font-weight:700;margin:0 0 12px;display:flex;align-items:center;gap:10px;text-transform:uppercase}
+  .seclabel::after{content:"";flex:1;height:1px;background:var(--line)}
+  .dg-two{display:grid;grid-template-columns:1fr;gap:18px;margin-bottom:26px}
+  @media(min-width:620px){.dg-two{grid-template-columns:1fr 1fr;gap:26px}}
+  .dg-head{cursor:pointer}
+  .dg-kicker{font-size:11px;letter-spacing:.14em;font-weight:800;margin:0 0 6px}
+  .dg-title{font-family:var(--display);font-size:20px;line-height:1.42;font-weight:700;margin:0 0 6px}
+  .dg-lead{font-size:12.5px;color:var(--sub);margin:0;line-height:1.6}
+  .dg-spark{text-align:center;padding:26px 14px 22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:26px}
+  .dg-spark .sk{font-size:10.5px;letter-spacing:.2em;color:var(--sub);font-weight:700;text-transform:uppercase;margin:0 0 10px}
+  .dg-spark .q{font-family:var(--display);font-size:21px;line-height:1.6;margin:0 auto 10px;font-weight:700;max-width:30em}
+  .dg-spark .au{font-size:12px;color:var(--sub);margin:0 0 18px;letter-spacing:.08em}
+  .dg-spark .actlabel{font-size:10.5px;letter-spacing:.16em;color:var(--sub);font-weight:700;margin:0 0 8px}
+  .dg-spark .act{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;padding:9px 18px;font-size:13px;font-weight:700}
+  .dg-hero{cursor:pointer;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);box-shadow:var(--shadow);margin-bottom:28px}
+  .dg-hero .hbar{height:6px}
+  .dg-hero .hbody{padding:15px 18px 18px}
+  .dg-hero .htitle{font-family:var(--display);font-size:21px;line-height:1.45;font-weight:700;margin:7px 0 9px}
+  .dg-hero .hrev{font-size:13px;opacity:.92;line-height:1.7;margin:0 0 11px}
+  .dg-hero .hlearn{font-size:12.5px;background:var(--conn-bg);color:var(--conn-ink);border-radius:10px;padding:9px 11px;line-height:1.6}
+  /* filters */
+  .modebar{display:flex;gap:8px;margin:0 0 12px}
+  .modebar button{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 14px;border-radius:999px;font-size:13px;cursor:pointer;font-weight:600}
+  .modebar button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .catgroup{margin-bottom:9px}
+  .catlabel{font-size:11px;color:var(--sub);font-weight:700;margin:0 0 5px;letter-spacing:.03em}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px}
+  .chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--chip);color:var(--ink);padding:5px 11px;border-radius:999px;font-size:12.5px;cursor:pointer;user-select:none}
+  .chip .dot{width:9px;height:9px;border-radius:50%}
+  .chip.on{outline:2px solid var(--accent);outline-offset:1px;font-weight:700}
+  .chip.clear{font-weight:700;margin-bottom:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);cursor:pointer;display:flex;flex-direction:column;position:relative}
+  .card .bar{height:5px}
+  .card .body{padding:13px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .card .row1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .card .emoji{font-size:19px;line-height:1}
+  .badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
+  .badge.new{background:#fbe8d8;color:#9a3412;border-color:#f0cfb5}
+  .badge.learn{background:#e4efdf;color:#3f6212;border-color:#cde3bf}
+  @media (prefers-color-scheme: dark){.badge.new{background:#3a2412;color:#f0c89a;border-color:#5b3a1d}.badge.learn{background:#1c2a14;color:#bbf7a0;border-color:#33501f}}
+  .card h2{font-family:var(--display);font-size:16px;margin:0;line-height:1.45;font-weight:700}
+  .card .sum{font-size:13px;opacity:.9;margin:0}
+  .card .conn{font-size:12px;background:var(--conn-bg);color:var(--conn-ink);border-radius:10px;padding:7px 9px;line-height:1.5}
+  .card .cardhint{font-size:11px;color:var(--accent);font-weight:700}
+  .card .meta{margin-top:auto;font-size:11.5px;color:var(--sub);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .topicmini{display:inline-flex;align-items:center;gap:4px}
+  .topicmini .dot{width:7px;height:7px;border-radius:50%}
+  .star{position:absolute;top:9px;right:9px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--sub);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
+  .star.on{color:var(--accent);border-color:var(--accent)}
+  .empty{color:var(--sub);text-align:center;padding:50px 0;font-size:14px}
+  .expbtn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:700;cursor:pointer;margin-bottom:12px}
+  /* lenses */
+  .lensgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+  .lcard{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);cursor:pointer;padding:16px;display:flex;flex-direction:column;gap:7px;position:relative;overflow:hidden}
+  .lcard .lbar{position:absolute;left:0;top:0;bottom:0;width:6px}
+  .lcard .lemoji{font-size:26px}
+  .lcard h3{margin:0;font-family:var(--display);font-size:17px;font-weight:800}
+  .lcard .ldef{font-size:12.5px;color:var(--sub);margin:0}
+  .lcard .lsyn{font-size:12px;background:var(--chip);border-radius:10px;padding:8px 10px;line-height:1.5;margin-top:2px}
+  .lcard .lcount{font-size:11.5px;color:var(--sub);margin-top:auto}
+  /* modal */
+  .overlay{position:fixed;inset:0;background:rgba(2,6,23,.5);backdrop-filter:blur(3px);display:none;align-items:flex-end;justify-content:center;z-index:50}
+  .overlay.show{display:flex}
+  @media(min-width:640px){.overlay{align-items:center}}
+  .sheet{background:var(--card);width:100%;max-width:640px;max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 20px 30px;box-shadow:var(--shadow)}
+  @media(min-width:640px){.sheet{border-radius:20px}}
+  .sheet .closebar{display:flex;justify-content:space-between;align-items:center;margin:-6px -4px 6px}
+  .sheet .closebar .sv{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer}
+  .sheet .closebar .sv.on{color:var(--accent);border-color:var(--accent)}
+  .sheet .closebar .x{appearance:none;border:none;background:var(--chip);color:var(--ink);width:34px;height:34px;border-radius:50%;font-size:17px;cursor:pointer}
+  .sheet .d-badges{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+  .sheet h2{font-family:var(--display);font-size:20px;margin:2px 0 12px;line-height:1.45}
+  .sheet .d-sum{font-size:14.5px;margin:0 0 16px}
+  .sheet .d-conn{background:var(--conn-bg);color:var(--conn-ink);border-radius:12px;padding:12px 13px;font-size:13.5px;line-height:1.6;margin:0 0 14px}
+  .sheet .d-conn b{display:block;margin-bottom:4px;font-size:12px;opacity:.85}
+  .sheet .d-review{background:var(--chip);border-radius:12px;padding:12px 13px;font-size:13.5px;line-height:1.7;margin:0 0 14px}
+  .sheet .d-learn{background:#e4efdf;color:#365314;border:1px solid #cde3bf;border-radius:12px;padding:12px 13px;font-size:13.5px;line-height:1.7;margin:0 0 14px}
+  @media (prefers-color-scheme: dark){.sheet .d-learn{background:#14210d;color:#bbf7a0;border-color:#33501f}}
+  .sheet .d-topics{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+  .sheet .d-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .sheet .d-links span{font-size:11.5px;background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:3px 8px;color:var(--sub)}
+  .sheet .d-meta{font-size:12.5px;color:var(--sub);margin:0 0 16px}
+  .sheet a.src{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:11px 18px;border-radius:12px;font-size:14px;font-weight:700}
+  .lblock{margin:0 0 16px}.lblock .lh{font-size:12px;font-weight:800;color:var(--sub);letter-spacing:.04em;margin:0 0 6px}
+  .lblock .syn{background:var(--conn-bg);color:var(--conn-ink);border-radius:12px;padding:13px 14px;font-size:14px;line-height:1.65}
+  .lblock .q{background:var(--chip);border-left:3px solid var(--accent);border-radius:8px;padding:11px 13px;font-size:13.5px}
+  .lblock .books span,.lblock .wl span{display:inline-block;font-size:12px;background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:4px 9px;margin:0 6px 6px 0;color:var(--sub)}
+  .litem{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
+  .litem .le{font-size:17px}.litem .lt{font-size:13px;font-weight:600;line-height:1.4}.litem .lm{font-size:11px;color:var(--sub)}
+  footer{margin-top:30px;text-align:center;color:var(--sub);font-size:11.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">Curation</div>
+  <div class="tabs" id="tabs">
+    <button data-tab="today" class="active">🗞 今日</button>
+    <button data-tab="lenses">🔭 探究</button>
+    <button data-tab="saved">⭐ 保存</button>
+  </div>
+
+  <section class="view active" id="view-today">
+    <div class="digest" id="digest"></div>
+    <div class="seclabel">All ・ すべてのニュース</div>
+    <div class="modebar" id="modeBar">
+      <button data-mode="all" class="active">すべて</button>
+      <button data-mode="new">🆕 最新</button>
+      <button data-mode="learn">📚 学び</button>
+    </div>
+    <div class="chip clear" id="clearChip">すべてのトピック</div>
+    <div id="chipArea"></div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>条件に合う記事がありません。</div>
+  </section>
+
+  <section class="view" id="view-lenses">
+    <div class="dg-hello" style="margin-bottom:12px">「〇〇のレンズ深掘って」で、そのテーマの「今わかってきたこと」を1段育てます。</div>
+    <div class="lensgrid" id="lensGrid"></div>
+  </section>
+
+  <section class="view" id="view-saved">
+    <div class="seclabel">Saved ・ あとで読む</div>
+    <button class="expbtn" id="expBtn" hidden>📋 保存をエクスポート（Claudeに渡す用）</button>
+    <div class="grid" id="savedGrid"></div>
+    <div class="empty" id="savedEmpty" hidden>まだ保存はありません。記事カードの ☆ を押すと、ここに貯まります。</div>
+  </section>
+
+  <footer>Curation · 生成＝Claude（「キュレーションして」「レンズ深掘って」）· 保存はこの端末に残ります</footer>
+</div>
+
+<div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
+
+<script>
+/* ============ 埋め込みフォールバック（file:// でも動く） ============ */
+const FALLBACK_TOPICS={"categories":[
+ {"id":"tech","label":"テック＆AI","emoji":"💻"},{"id":"biz","label":"ビジネス＆経済","emoji":"💼"},
+ {"id":"society","label":"社会＆世界","emoji":"🌏"},{"id":"nature","label":"自然＆アウトドア","emoji":"🌿"},
+ {"id":"life","label":"生き方＆心身","emoji":"🧭"},{"id":"local","label":"四国ローカル","emoji":"📍"},
+ {"id":"hobby","label":"趣味＆教養","emoji":"🎯"}],"topics":[
+ {"label":"IT","emoji":"💻","color":"#3b82f6","category":"tech"},{"label":"AI","emoji":"🤖","color":"#6366f1","category":"tech"},
+ {"label":"経済","emoji":"📈","color":"#0ea5e9","category":"biz"},{"label":"資本主義","emoji":"🏦","color":"#64748b","category":"biz"},
+ {"label":"できる営業マン","emoji":"🤝","color":"#2563eb","category":"biz"},{"label":"企業での調整力","emoji":"🧩","color":"#78716c","category":"biz"},
+ {"label":"世界の動向","emoji":"🌍","color":"#0891b2","category":"society"},{"label":"教育","emoji":"🎓","color":"#7c3aed","category":"society"},
+ {"label":"観光","emoji":"🧳","color":"#db2777","category":"society"},
+ {"label":"自然","emoji":"🌿","color":"#16a34a","category":"nature"},{"label":"ジオ","emoji":"🪨","color":"#b45309","category":"nature"},
+ {"label":"生き方","emoji":"🧭","color":"#f59e0b","category":"life"},{"label":"マインドフルネス","emoji":"🧘","color":"#14b8a6","category":"life"},
+ {"label":"健康","emoji":"💪","color":"#ef4444","category":"life"},{"label":"哲学","emoji":"📜","color":"#8b5cf6","category":"life"},
+ {"label":"民俗学","emoji":"⛩️","color":"#a21caf","category":"life"},{"label":"茶道","emoji":"🍵","color":"#15803d","category":"life"},
+ {"label":"香川県","emoji":"🍜","color":"#e11d48","category":"local"},{"label":"高知県","emoji":"🐟","color":"#0d9488","category":"local"},
+ {"label":"徳島県","emoji":"🌀","color":"#4f46e5","category":"local"},{"label":"愛媛県","emoji":"🍊","color":"#f97316","category":"local"},
+ {"label":"天気","emoji":"⛅","color":"#38bdf8","category":"local"},
+ {"label":"サッカー","emoji":"⚽","color":"#22c55e","category":"hobby"},{"label":"読書","emoji":"📖","color":"#a16207","category":"hobby"}
+]};
+const FALLBACK_FEED={"date":"2026-11-27","generated_by":"claude","items":[
+ {"id":"d1","title":"11月もAI新モデルが連打——Claude/GPT/Geminiが相次ぎ更新、知能はさらに安く","topics":["AI","IT"],"mode":"new","summary":"11月第3週もAnthropic・OpenAI・Googleが新モデルや新機能を相次ぎ発表。高性能モデルが一段と安く・身近に使える流れが続く。","review":"2026年はモデル競争の軸が“性能”から“誰でも安く使える”へ移った年。各社が週単位で更新する過当競争は、勝負どころが技術そのものより『配布と価格』へ移ったことを示す。希少だった知能がコモディティ化し、差は“使い倒す側”の構想力に移動している。","connection":"能力（知能）の再分配が加速。『自己開発アプリを作りたい』は今が追い風——差がつくのは賢さより“手を動かすか”。","connection_links":["AIと人間の付き合い方-空洞化への抵抗-藤田然吏"],"learning":"道具が安く無限になるほど、価値は『何を作るか(WHY)』へ移る。新機能を追うより“毎日ほしい小さな機能を一つ自分で作る”。使う側から作る側へ半歩動くだけで、同じAIから引ける価値が変わる。","source":"tech-noisy（生成AI週次）","url":"https://tech-noisy.com/2026/11/23/ai-weekly-news-2026-11-16-2026-11-22/","published":"2026-11-23"},
+ {"id":"d2","title":"日銀、物価2%到達の判断——委員から利上げ継続論、賃金と物価の循環を注視","topics":["経済","資本主義"],"mode":"learn","summary":"10月会合の主な意見で、基調的物価が2%に達したとの判断。『できるときに利上げを』との声も。賃金と物価が参照し合い緩やかに上がる構図。","review":"『失われた30年』のデフレ前提がついに終わりつつある転換点。物価2%定着と利上げは、“貯めるほど安全”だったデフレ脳から“お金を動かして活かす”時代への移行を意味する。賃金と物価の循環が回り始めた今、現金の価値は静かに目減りしていく。","connection":"お金の価値が動く局面。『節約でなく“覚醒して使う”』お金観が効く——一口ごとに体験か消費かを測る感度を。","connection_links":["user_money-awake-not-light"],"learning":"インフレ局面では『使わない＝安全』ではない。お金を“貯める/使う”の二択でなく“消費・投資・体験”に仕分ける感度が武器になる。一口ごとに『消えたか、何かに変わったか』を測る習慣が値動きの時代の家計を守る。","source":"時事（日銀ウォッチ）","url":"https://equity.jiji.com/fed_boj_watch/boj/o/1264","published":"2026-11-10"},
+ {"id":"d3","title":"COP31が会期延長、化石燃料脱却で対立／ユーロ圏はAI投資で成長上方修正","topics":["世界の動向"],"mode":"new","summary":"気候会議COP31は化石燃料をめぐり対立し会期延長。AI兵器規制は米ロが反対。一方ユーロ圏はAI投資拡大で1.2%成長へ上方修正。","review":"気候・AI・経済が別々の議題でなく一つの塊として動き始めた週。化石燃料で対立しつつAI投資で成長を見込む矛盾は、西洋の指標（SDGs/成長）だけでは世界を整合的に説明できなくなった兆候。環境と幸福、成長と持続が同じテーブルに乗っている。","connection":"気候×経済×AIが同時に絡む。『環境と幸福は裏表』（春山/斎藤）の世界版——西洋の指標に“合わせに行く”だけでは読み負ける。","connection_links":["落合陽一×斎藤幸平-マタギドライヴとテクノ資本主義-脱成長"],"learning":"大きな対立を『どちらが正しいか』で見ると消耗する。矛盾する二つ（成長と持続・効率と環境）を“同時に成り立たせる設計”を探す方が、これからの思考体力になる。二項対立を越える問いの立て方は、自分の事業でも効く。","source":"国連ニュース 週間まとめ","url":"https://www.ngo.ne.jp/2026/11/11024221/","published":"2026-11-22"},
+ {"id":"d4","title":"晩秋の低山は紅葉見頃、登山道は落ち葉と霜・風花で冬の気配（週間登山記録）","topics":["自然","ジオ"],"mode":"learn","summary":"11/16-22の記録。紅葉は低山・渓谷で見頃、朝は氷点下の日も。霜柱・風花など冬の入り口。里山の“変化”が濃い季節。","review":"ニュースというより季節の便り。だが情報過多の時代に“変化を身体で感じる”練習の入口になる。紅葉から霜・風花へ移る数日の速さは画面では拾えない解像度を持つ。自然はいま、最も情報量の多いコンテンツを無料で流している。","connection":"今週の越境ミッション#10（自然の変化を5分探す）の実地ネタ。頂上でなく“流域”で山を見る春山視点で歩くと景色が変わる。","connection_links":["春山慶彦-欧米化で失った自然観を取り戻せるか-インサイドビジョン"],"learning":"発見は机でなく“動いている最中”に降りる。学びを増やしたいならインプットを足すより『スマホを置いて5分、外の変化を一つ探す』方が効く。観察の解像度は、鍛えれば上がる筋肉。","source":"山と溪谷オンライン","url":"https://yamakei-online.com/yama-ya/detail.php?id=5355","published":"2026-11-22"},
+ {"id":"d5","title":"創元社『呪いと禁忌の民俗学入門』刊行／国立公文書館で“遊ぶもののけ”展","topics":["民俗学","読書"],"mode":"learn","summary":"11/26刊行の民俗学入門が占い・まじない・禁忌を図解で解説。江戸の妖怪を楽しんだ文化を見せる企画展も開催中。","review":"妖怪や禁忌が“娯楽キャラ”に変わった現代に、あえて“畏れ”の意味を問い直す動き。民俗学は迷信の記録でなく『人がどう土地と折り合い、見えないものに手を入れすぎないか』の知恵の蓄積。災害や自然との付き合い方の古層が、今また読まれ始めている。","connection":"新トピック“民俗学”の一本目。柳田・養老の系譜。土地の記憶や畏れを“残す”＝arcのアーカイブ思想と響く。","connection_links":["project_arc-archive-not-art"],"learning":"合理で説明できないものを即“非科学”と切らず『なぜ人はそれを畏れ・残してきたか』を一度受け止める。この“留保する知性”は土地や人の機微を扱う仕事で武器になる。畏れは、手を入れすぎないブレーキの別名。","source":"トレマガ","url":"https://news.toremaga.com/entertainment/books/4373898.html","published":"2026-11-26"},
+ {"id":"d6","title":"三豊市×NTT西日本、自動運転EVバスの実証運行を11月開始・エリア拡大","topics":["香川県","IT"],"mode":"new","summary":"香川県三豊市で前年より運行エリアを広げて自動運転EVバスの実証を開始。地方の交通空白×デジタルの実装フェーズへ。","review":"地方の交通空白という“採算が合わない課題”に自動運転＋EVで挑む実証。前年よりエリア拡大＝実験が社会実装へ一歩進んだ合図。地方こそ最新技術の実験場になるという逆転が、香川の足元で起きている。","connection":"地元・三豊で“地域×テクノロジー”が実装段階に。あなたの関心のど真ん中——地域交通とデータは次の面白い掛け算。","connection_links":["思想軸-人生観と地域"],"learning":"『儲からないから無理』で止まる課題ほど、技術とデータで“コスト構造ごと”変えられる余地がある。目の前の非効率を根性でなく仕組みで解く発想は、地域でも本業でも同じレバー。制約は、設計で越える。","source":"KSB 瀬戸内海放送","url":"https://news.ksb.co.jp/area/kagawa/","published":"2026-11"},
+ {"id":"d7","title":"最新研究：睡眠と翌日の運動量は双方向、高齢層の睡眠改善に“柔軟性運動”が有効","topics":["健康"],"mode":"learn","summary":"11月のレビュー/大規模研究（81,537人）で、睡眠の質と翌日の身体活動が相互に影響。柔軟性トレが睡眠改善に比較的大きな効果。","review":"『運動すれば眠れる』の一方通行でなく、睡眠↔運動が双方向に影響し合うことを大規模データが裏づけた。さらに高齢層では筋トレより“柔軟性運動”が睡眠に効くという意外な結果。健康は単一の正解でなく、要素が循環するシステムとして捉える時代。","connection":"睡眠↔運動は双方向。土台の鎖に“睡眠”も一行加える価値。筋トレ一辺倒でなく柔軟性も混ぜると、ベンチ90kgの土台も安定。","connection_links":["project_matagi-drive-goals"],"learning":"一つの習慣（筋トレ）に全部を賭けるより、睡眠・柔軟性・継続を“循環”として設計する方が結果が出る。土台の鎖に『よく眠れたか』を一行足すだけで、翌日の運動と気分までつながる。健康も、点でなく線。","source":"PubMed（系統的レビュー）","url":"https://pubmed.ncbi.nlm.nih.gov/42976814/","published":"2026-11"},
+ {"id":"d8","title":"サッカー日本代表、ブラジルに3-2勝利・パラグアイに1-2／W杯ドキュメンタリー公開","topics":["サッカー"],"mode":"new","summary":"11/14ブラジルに逆転勝ち、11/17パラグアイに惜敗。11/20にはW杯2026へ挑む代表ドキュメンタリーが全国公開。","review":"強豪ブラジルに勝ち、パラグアイに惜敗——W杯本番前の代表は“勝ち切る経験”を積む段階。ドキュメンタリー公開も含め、結果だけでなく“どう挑むか”の物語が国民的コンテンツになっている。勝敗の奥に、挑戦のプロセスを見せる時代。","connection":"強豪に勝ち切る“最高の景色”。『ビルドアップは点を取るため＝手段（それらしさ）に酔わない』——仕事でもAIでも同じ芯。","connection_links":[],"learning":"ビルドアップ（丁寧な積み上げ）は美しさでなく“点を取るため”の手段。過程が“それらしく”なるほど目的を見失う。手段に酔わず『これは何のためか』を握り続ける——強豪に勝つチームほどこれが徹底している。","source":"JFA","url":"https://www.jfa.jp/news/00036906/","published":"2026-11-20"}
+],"digest":{"greeting":"おはようございます","world":2,"japan":1,"cultivation":0,"spark":{"quote":"なぜ生きるかを知っている者は、ほぼどんな生き方にも耐えられる。","author":"フリードリヒ・ニーチェ","action":"外で5分、スマホを置いて自然の“変化”を一つ探す（越境#10）"}}};
+const FALLBACK_LENSES={"lenses":[
+ {"label":"ワクワクに触れる","emoji":"✨","color":"#f59e0b","topics":["自然","生き方","読書","ジオ","サッカー","哲学"],"definition":"おもろ！アンテナが鳴るものに、効率を気にせず触れに行く。探すより、動いて触れて後から気づく。","why":"バシャールの『最もワクワクに従う』が今の生き方の軸。ワクワクの奔流はarcの種になる。","synthesis":"発見は机でなく“手放した運動中”に降りる（運転・散歩・ジム）。だからワクワクは『探しに行く』より『動いて・触れて、後から気づく』もの。今は非執着（結果に執着しない）とセットで回っている。","next_question":"今週いちばんアンテナが“おっ”と鳴った瞬間はどこだったか？ それは探して出会ったか、動いている最中に降ってきたか？","books":["角幡唯介『極夜行』","平坂寛（捕獲・実食）"],"wiki_links":["user_bashar-axis","user_self-discovery-in-motion"],"items":[]},
+ {"label":"自然・アウトドアで生きる","emoji":"🏔","color":"#16a34a","topics":["自然","ジオ","民俗学","健康","生き方"],"definition":"自然・アウトドアを“趣味”でなく“生き方”の土台に据える。里山・流域・狩猟・身体でつながる。","why":"塩江の狩猟、生態系ドラフト、arcの自然アーカイブ。自然観は“場”と“身体”から立ち上がる。","synthesis":"春山（鎮守の森・流域）/角幡（極夜）/落合（マタギ）が共通して言うのは『自然観は考えて出すものでなく、場と身体で立ち上がる』。藤田の“流域で地域を見る”視点は、arc＝自然をアーカイブ（残す）と直結する。","next_question":"自分の『流域』で香川を見ると、点だった活動（NDB・フレスコ・arc）はどうつながって見えるか？","books":["春山慶彦（YAMAP）","養老孟司","柳田國男"],"wiki_links":["project_arc-archive-not-art","思想軸-人生観と地域"],"items":[]},
+ {"label":"ビジネスで儲ける","emoji":"💰","color":"#0ea5e9","topics":["経済","資本主義","できる営業マン","企業での調整力","IT","AI"],"definition":"一番苦手な筋肉＝マネタイズを、急いでハックせず“苦しんで育てる実験”として鍛える。","why":"arcも書籍もnoteも、儲けの筋肉がないと続かない。“残すもの”を支える“回収の樋”が要る。","synthesis":"マネタイズは量でなく“深さ”が運ぶ。二階建て収益＝下階（体験）で守り上階（書籍・note）で回収。落合×斎藤の『能力は安い、差はやる気』＝賢さより“手を動かすか”。","next_question":"今の活動で、“上階（回収層）”を1つだけ太らせる具体的な一手は何か？","books":["堀江貴文","山口周","サラタメ"],"wiki_links":["二階建て収益構造-藤田然吏","user_articulation-and-monetization-craft"],"items":[]},
+ {"label":"40代のいけてる生き方","emoji":"🕺","color":"#a21caf","topics":["生き方","健康","マインドフルネス","哲学","できる営業マン","民俗学"],"definition":"46歳。アナログとデジタル・戦後世代を見た最後の橋渡し世代として、“味がわかる”ものを増やしながら、いけてる40代を体現する。","why":"“できない→できる”が喜びに変わる成長期。身体（ベンチ90kg）と思想（どう生きるか）を両輪で。","synthesis":"落合『マタギドライヴ』＝中年の武器は“味がわかる”ものを持つこと。藤田は46才で『できない・悔しいが喜びに変わる』を身体（ベンチ70→90kg）で実証中。お金は節約でなく“覚醒して使う”。土台の鎖（100点より継続）が効いている。","next_question":"40代の“味がわかる”もの（これは俺が分かる、というもの）を、あと1つ増やすなら何か？","books":["山口周","中谷彰宏","養老孟司"],"wiki_links":["project_matagi-drive-goals","user_money-awake-not-light"],"items":[]}
+]};
+
+/* ============ 状態 ============ */
+const SKEY="curation_saved_v1";
+let CATS=[],TOPICS=[],TMAP={},ITEMS=[],LENSES=[],DIGEST=null,mode="all",selected=new Set();
+const byId={};
+
+async function tryFetch(p){try{const r=await fetch(p,{cache:"no-store"});if(!r.ok)throw 0;return await r.json();}catch(e){return null;}}
+async function boot(){
+  let td=await tryFetch("topics.json"); let ld=await tryFetch("lenses.json");
+  let feed=null; const idx=await tryFetch("data/index.json");
+  if(idx&&idx.feeds&&idx.feeds.length) feed=await tryFetch("data/feed-"+idx.feeds[0]+".json");
+  if(!td) td=FALLBACK_TOPICS; if(!ld) ld=FALLBACK_LENSES; if(!feed) feed=FALLBACK_FEED;
+  CATS=td.categories||[]; TOPICS=td.topics; TMAP={}; TOPICS.forEach(t=>TMAP[t.label]=t);
+  ITEMS=(feed.items||[]).map((it,i)=>{ if(!it.id) it.id="i"+i; byId[it.id]=it; return it; });
+  LENSES=ld.lenses||[]; DIGEST=feed.digest||null;
+  bindTabs(); bindMode(); buildChips(); renderDigest(feed); render(); renderLenses(); renderSaved();
+}
+function bindTabs(){document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.remove("active")); b.classList.add("active");
+  ["today","lenses","saved"].forEach(t=>document.getElementById("view-"+t).classList.toggle("active",b.dataset.tab===t));
+  if(b.dataset.tab==="saved") renderSaved(); window.scrollTo(0,0);
+});}
+function bindMode(){document.querySelectorAll("#modeBar button").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;
+  document.querySelectorAll("#modeBar button").forEach(x=>x.classList.remove("active")); b.classList.add("active"); render();});}
+
+/* ----- 保存（localStorage） ----- */
+function loadSaved(){try{return JSON.parse(localStorage.getItem(SKEY))||[]}catch(e){return[]}}
+function storeSaved(a){try{localStorage.setItem(SKEY,JSON.stringify(a))}catch(e){}}
+function isSaved(id){return loadSaved().some(x=>x.id===id);}
+function toggleSave(it){let a=loadSaved(); if(a.some(x=>x.id===it.id)) a=a.filter(x=>x.id!==it.id); else a.unshift(it); storeSaved(a); renderSaved();}
+
+/* ----- フィルタ ----- */
+function buildChips(){
+  const used=new Set(); ITEMS.forEach(it=>(it.topics||[]).forEach(t=>used.add(t)));
+  document.getElementById("clearChip").onclick=()=>{selected.clear();syncChips();render();};
+  const area=document.getElementById("chipArea"); area.innerHTML="";
+  CATS.forEach(cat=>{const inCat=TOPICS.filter(t=>t.category===cat.id&&used.has(t.label)); if(!inCat.length)return;
+    const g=document.createElement("div"); g.className="catgroup"; g.innerHTML=`<div class="catlabel">${cat.emoji} ${cat.label}</div>`;
+    const row=document.createElement("div"); row.className="chips";
+    inCat.forEach(t=>{const c=document.createElement("div"); c.className="chip"; c.dataset.label=t.label;
+      c.innerHTML=`<span class="dot" style="background:${t.color}"></span>${t.emoji} ${t.label}`;
+      c.onclick=()=>{selected.has(t.label)?selected.delete(t.label):selected.add(t.label);syncChips();render();};
+      row.appendChild(c);});
+    g.appendChild(row); area.appendChild(g);});
+  syncChips();
+}
+function syncChips(){document.querySelectorAll(".chip[data-label]").forEach(c=>c.classList.toggle("on",selected.has(c.dataset.label)));
+  document.getElementById("clearChip").classList.toggle("on",selected.size===0);}
+function visible(){return ITEMS.filter(it=>{if(mode!=="all"&&it.mode!==mode)return false;
+  if(selected.size&&!(it.topics||[]).some(t=>selected.has(t)))return false; return true;});}
+
+/* ----- カード生成 ----- */
+function makeCard(it){
+  const prime=TMAP[(it.topics||[])[0]]||{color:"#94a3b8",emoji:"📰"};
+  const badge=it.mode==="new"?`<span class="badge new">🆕 最新</span>`:`<span class="badge learn">📚 学び</span>`;
+  const minis=(it.topics||[]).map(t=>{const tt=TMAP[t]||{color:"#94a3b8"};return `<span class="topicmini"><span class="dot" style="background:${tt.color}"></span>${t}</span>`;}).join("");
+  const card=document.createElement("div"); card.className="card";
+  card.innerHTML=`<button class="star ${isSaved(it.id)?"on":""}" title="あとで読む">${isSaved(it.id)?"★":"☆"}</button>
+    <div class="bar" style="background:${prime.color}"></div>
+    <div class="body"><div class="row1"><span class="emoji">${prime.emoji}</span>${badge}</div>
+    <h2>${esc(it.title)}</h2><p class="sum">${esc(it.summary||"")}</p>
+    ${it.connection?`<div class="conn">💡 ${esc(it.connection)}</div>`:""}
+    ${(it.review||it.learning)?`<div class="cardhint">タップで 📝書評${it.learning?"・📘学び":""} →</div>`:""}
+    <div class="meta">${minis}<span>·</span><span>${esc(it.source||"")}</span><span>${esc(it.published||"")}</span></div></div>`;
+  card.querySelector(".star").addEventListener("click",e=>{e.stopPropagation();toggleSave(it);
+    const on=isSaved(it.id); e.target.textContent=on?"★":"☆"; e.target.classList.toggle("on",on);});
+  card.addEventListener("click",()=>openDetail(it));
+  return card;
+}
+function render(){const grid=document.getElementById("grid"); grid.innerHTML=""; const list=visible();
+  document.getElementById("empty").hidden=list.length>0; list.forEach(it=>grid.appendChild(makeCard(it)));}
+function renderSaved(){const g=document.getElementById("savedGrid"); g.innerHTML=""; const a=loadSaved();
+  document.getElementById("savedEmpty").hidden=a.length>0;
+  document.getElementById("expBtn").hidden=a.length===0;
+  a.forEach(it=>g.appendChild(makeCard(it)));}
+document.getElementById("expBtn").addEventListener("click",()=>{
+  const a=loadSaved().map(x=>({title:x.title,topics:x.topics,source:x.source,url:x.url,published:x.published}));
+  const txt="「キュレーション見直して」用：保存した記事\n"+JSON.stringify(a,null,2);
+  const done=()=>{const b=document.getElementById("expBtn");const o=b.textContent;b.textContent="✓ コピーしました";setTimeout(()=>b.textContent=o,1600);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,()=>alert(txt));}else{alert(txt);}
+});
+
+/* ----- ダイジェスト（朝刊1面） ----- */
+function fmtDate(s){if(!s)return""; const p=s.split("-"); if(p.length<3)return s;
+  const d=new Date(+p[0],+p[1]-1,+p[2]); const w=["日","月","火","水","木","金","土"][d.getDay()];
+  return `${p[0]}.${p[1]}.${p[2]}（${w}）`;}
+function dgHead(it,kicker,color){ if(!it) return "";
+  const el=document.createElement("div"); el.className="dg-head";
+  el.innerHTML=`<div class="dg-kicker" style="color:${color}">${kicker}</div>
+    <div class="dg-title">${esc(it.title)}</div><p class="dg-lead">${esc(it.summary||"")}</p>`;
+  el.addEventListener("click",()=>openDetail(it)); return el;
+}
+function renderDigest(feed){
+  const box=document.getElementById("digest"); box.innerHTML=""; if(!DIGEST){return;}
+  const head=document.createElement("div");
+  head.innerHTML=`<div class="dg-hello">${esc(DIGEST.greeting||"おはようございます")}</div><div class="dg-date">${fmtDate(feed.date)}</div>`;
+  box.appendChild(head);
+  const world=ITEMS[DIGEST.world], japan=ITEMS[DIGEST.japan], cult=ITEMS[DIGEST.cultivation];
+  const two=document.createElement("div"); two.className="dg-two";
+  const wc=(TMAP["世界の動向"]||{}).color||"#0891b2", jc=(TMAP["経済"]||{}).color||"#b4531f";
+  if(world) two.appendChild(dgHead(world,"🌍 世界の動向",wc));
+  if(japan) two.appendChild(dgHead(japan,"🗾 日本の動向",jc));
+  box.appendChild(two);
+  if(DIGEST.spark){const s=DIGEST.spark; const sp=document.createElement("div"); sp.className="dg-spark";
+    sp.innerHTML=`<div class="sk">✨ 今日の名言</div><div class="q">“${esc(s.quote)}”</div>
+      <div class="au">— ${esc(s.author||"")}</div>
+      ${s.action?`<div class="actlabel">今日の一手</div><span class="act">${esc(s.action)}</span>`:""}`;
+    box.appendChild(sp);}
+  if(cult){const prime=TMAP[(cult.topics||[])[0]]||{color:"#b4531f",emoji:"📚"};
+    const sec=document.createElement("div"); sec.className="seclabel"; sec.textContent="今日の教養";
+    box.appendChild(sec);
+    const h=document.createElement("div"); h.className="dg-hero";
+    h.innerHTML=`<div class="hbar" style="background:${prime.color}"></div><div class="hbody">
+      <div class="dg-kicker" style="color:${prime.color}">${prime.emoji} ${(cult.topics||[]).join(" ・ ")}</div>
+      <div class="htitle">${esc(cult.title)}</div>
+      ${cult.review?`<p class="hrev">${esc(cult.review)}</p>`:`<p class="hrev">${esc(cult.summary||"")}</p>`}
+      ${cult.learning?`<div class="hlearn">📘 ${esc(cult.learning)}</div>`:""}</div>`;
+    h.addEventListener("click",()=>openDetail(cult)); box.appendChild(h);}
+}
+
+/* ----- 探究 ----- */
+function lensItems(l){const set=new Set(l.topics||[]); const auto=ITEMS.filter(it=>(it.topics||[]).some(t=>set.has(t))); return (l.items||[]).concat(auto);}
+function renderLenses(){const g=document.getElementById("lensGrid"); g.innerHTML="";
+  LENSES.forEach(l=>{const n=lensItems(l).length; const c=document.createElement("div"); c.className="lcard";
+    c.innerHTML=`<div class="lbar" style="background:${l.color}"></div><div class="lemoji">${l.emoji}</div>
+      <h3>${esc(l.label)}</h3><p class="ldef">${esc(l.definition||"")}</p>
+      <div class="lsyn">📝 ${esc((l.synthesis||"").slice(0,88))}${(l.synthesis||"").length>88?"…":""}</div>
+      <div class="lcount">🗞 関連 ${n} 件 ・ タップで詳細</div>`;
+    c.addEventListener("click",()=>openLens(l)); g.appendChild(c);});}
+
+/* ----- 詳細 ----- */
+function openDetail(it){
+  const prime=TMAP[(it.topics||[])[0]]||{color:"#94a3b8",emoji:"📰"};
+  const badge=it.mode==="new"?`<span class="badge new">🆕 最新</span>`:`<span class="badge learn">📚 学び</span>`;
+  const topics=(it.topics||[]).map(t=>{const tt=TMAP[t]||{color:"#94a3b8",emoji:""};return `<span class="chip on" style="outline-color:${tt.color}"><span class="dot" style="background:${tt.color}"></span>${tt.emoji} ${t}</span>`;}).join("");
+  const links=(it.connection_links||[]).map(l=>`<span>[[${esc(l)}]]</span>`).join("");
+  const sv=isSaved(it.id);
+  document.getElementById("sheet").innerHTML=`
+    <div class="closebar"><button class="sv ${sv?"on":""}" id="svBtn">${sv?"★ 保存済み":"☆ あとで読む"}</button><button class="x" onclick="closeSheet()">✕</button></div>
+    <div class="d-badges"><span class="emoji" style="font-size:22px">${prime.emoji}</span>${badge}</div>
+    <h2>${esc(it.title)}</h2><div class="d-topics">${topics}</div>
+    <p class="d-sum">${esc(it.summary||"")}</p>
+    ${it.review?`<div class="lblock"><div class="lh">📝 書評・世界の文脈</div><div class="d-review">${esc(it.review)}</div></div>`:""}
+    ${it.connection?`<div class="d-conn"><b>💡 あなたの思考への接続</b>${esc(it.connection)}${links?`<div class="d-links">${links}</div>`:""}</div>`:""}
+    ${it.learning?`<div class="lblock"><div class="lh">📘 私の成長につながる学び</div><div class="d-learn">${esc(it.learning)}</div></div>`:""}
+    <p class="d-meta">${esc(it.source||"")} ・ ${esc(it.published||"")}</p>
+    ${it.url?`<a class="src" href="${esc(it.url)}" target="_blank" rel="noopener">元記事を読む ↗</a>`:""}`;
+  const b=document.getElementById("svBtn"); b.addEventListener("click",()=>{toggleSave(it);const on=isSaved(it.id);
+    b.textContent=on?"★ 保存済み":"☆ あとで読む"; b.classList.toggle("on",on); render();});
+  showSheet();
+}
+function openLens(l){const items=lensItems(l);
+  const itemsHtml=items.map(it=>{const pr=TMAP[(it.topics||[])[0]]||{emoji:"📰"};
+    return `<div class="litem" data-id="${esc(it.id)}"><span class="le">${pr.emoji}</span><div><div class="lt">${esc(it.title)}</div><div class="lm">${esc(it.source||"")} ・ ${esc(it.published||"")}</div></div></div>`;}).join("")
+    || `<div class="lm" style="padding:10px 0;color:var(--sub)">まだ紐づく記事がありません。「${esc(l.label)}のレンズ深掘って」で集めます。</div>`;
+  const books=(l.books||[]).map(b=>`<span>📖 ${esc(b)}</span>`).join("");
+  const wl=(l.wiki_links||[]).map(w=>`<span>[[${esc(w)}]]</span>`).join("");
+  document.getElementById("sheet").innerHTML=`
+    <div class="closebar"><span></span><button class="x" onclick="closeSheet()">✕</button></div>
+    <div class="d-badges"><span class="emoji" style="font-size:24px">${l.emoji}</span></div>
+    <h2>${esc(l.label)}</h2>
+    <div class="lblock"><p class="d-sum" style="margin:0 0 6px">🎯 ${esc(l.definition||"")}</p><p class="lm" style="color:var(--sub);font-size:12.5px;margin:0">🔥 ${esc(l.why||"")}</p></div>
+    <div class="lblock"><div class="lh">📝 今わかってきたこと</div><div class="syn">${esc(l.synthesis||"")}</div></div>
+    <div class="lblock"><div class="lh">❓ 次に知りたい問い</div><div class="q">${esc(l.next_question||"")}</div></div>
+    ${books?`<div class="lblock books"><div class="lh">📚 次の一冊/一本（信頼ソース）</div>${books}</div>`:""}
+    ${wl?`<div class="lblock wl"><div class="lh">🔗 あなたの既存の思考</div>${wl}</div>`:""}
+    <div class="lblock"><div class="lh">🗞 関連アイテム（${items.length}）</div>${itemsHtml}</div>`;
+  document.querySelectorAll("#sheet .litem[data-id]").forEach(el=>el.addEventListener("click",()=>{const it=byId[el.dataset.id]; if(it)openDetail(it);}));
+  showSheet();
+}
+function showSheet(){document.getElementById("sheet").scrollTop=0; document.getElementById("overlay").classList.add("show");}
+function closeSheet(){document.getElementById("overlay").classList.remove("show");}
+document.getElementById("overlay").onclick=(e)=>{if(e.target.id==="overlay")closeSheet();};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet();});
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+boot();
+</script>
+</body>
+</html>
